@@ -1,0 +1,50 @@
+vertex_lab/
+├── manage.py
+├── requirements.txt
+├── vertex_lab/
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── accounts/
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── views.py
+│   ├── forms.py
+│   ├── urls.py
+│   └── migrations/
+├── projects/
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── views.py
+│   ├── forms.py
+│   ├── urls.py
+│   └── migrations/
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── main.js
+│   └── images/
+│       └── vertex_logo.png
+├── templates/
+│   ├── base.html
+│   ├── index.html
+│   ├── accounts/
+│   │   ├── login.html
+│   │   ├── signup.html
+│   │   └── profile.html
+│   ├── projects/
+│   │   ├── dashboard.html
+│   │   ├── project_form.html
+│   │   ├── project_detail.html
+│   │   └── project_list.html
+│   └── lab/
+│       ├── dashboard.html
+│       ├── project_detail.html
+│       └── user_management.html
+└── media/

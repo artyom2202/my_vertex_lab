@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} - Панель управления - Vertex Lab{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>{{ project.title }}</h3>
+                <span class="badge bg-{{ project.get_status_display|lower }}">{{ project.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ project.description|linebreaks }}</p>
+                
+                {% if project.file %}
+                    <div class="mb-3">
+                        <strong>Файл проекта:</strong>
+                        <a href="{{ project.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Скачать файл
+                        </a>
+                    </div>
+                {% endif %}
+                
+                {% if project.tags.all %}
+                    <div class="mb-3">
+                        <strong>Теги:</strong>
+                        {% for tag in project.tags.all %}
+                            <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="text-muted">
+                    <small>Создан: {{ project.created_at|date:"d.m.Y H:i" }}</small>
+                    {% if project.updated_at != project.created_at %}
+                        <small class="ms-2">Обновлен: {{ project.updated_at|date:"d.m.Y H:i" }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Обратная связь -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4>Обратная связь</h4>
+            </div>
+            <div class="card-body">
+                {% for feedback in feedbacks %}
+                <div class="mb-3 p-3 border rounded">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ feedback.author.get_full_name|default:feedback.author.username }}</strong>
+                        <small class="text-muted">{{ feedback.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <p class="mb-1">{{ feedback.message }}</p>
+                    {% if feedback.is_public %}
+                        <span class="badge bg-success">Публичное сообщение</span>
+                    {% else %}
+                        <span class="badge bg-warning">Внутреннее сообщение</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <!-- Форма добавления обратной связи -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ feedback_form.message.id_for_label }}" class="form-label">Добавить обратную связь</label>
+                        {{ feedback_form.message }}
+                        {% if feedback_form.message.errors %}
+                            <div class="text-danger">{{ feedback_form.message.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ feedback_form.is_public }}
+                        <label class="form-check-label" for="{{ feedback_form.is_public.id_for_label }}">
+                            Сделать сообщение публичным (видимым студенту)
+                        </label>
+                        {% if feedback_form.is_public.errors %}
+                            <div class="text-danger">{{ feedback_form.is_public.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Изменить статус</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="pending">
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-outline-info" name="status" value="pending">На рассмотрении</button>
+                        <button type="submit" class="btn btn-outline-primary" name="status" value="in_progress">В работе</button>
+                        <button type="submit" class="btn btn-outline-success" name="status" value="approved">Одобрен</button>
+                        <button type="submit" class="btn btn-outline-danger" name="status" value="rejected">Отклонен</button>
+                    </div>
+                </form>
+                
+                <h5 class="mt-4">Информация</h5>
+                <p><strong>Автор:</strong> {{ project.author.get_full_name|default:project.author.username }}</p>
+                <p><strong>Email:</strong> {{ project.author.email }}</p>
+                <p><strong>Роль:</strong> {{ project.author.get_role_display }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

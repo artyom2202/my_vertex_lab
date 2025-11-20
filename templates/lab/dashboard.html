@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель управления - Vertex Lab{% endblock %}
+
+{% block content %}
+<h2>Панель управления лаборатории</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Всего проектов</h5>
+                <h3>{{ projects.count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">На рассмотрении</h5>
+                <h3>{{ projects.filter(status='pending').count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Одобренные</h5>
+                <h3>{{ projects.filter(status='approved').count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">В работе</h5>
+                <h3>{{ projects.filter(status='in_progress').count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h4>Все проекты</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Проект</th>
+                        <th>Автор</th>
+                        <th>Статус</th>
+                        <th>Дата создания</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'lab_project_detail' project.pk %}">{{ project.title }}</a>
+                        </td>
+                        <td>{{ project.author.get_full_name|default:project.author.username }}</td>
+                        <td>
+                            <span class="badge bg-{{ project.get_status_display|lower }}">{{ project.get_status_display }}</span>
+                        </td>
+                        <td>{{ project.created_at|date:"d.m.Y" }}</td>
+                        <td>
+                            <a href="{% url 'lab_project_detail' project.pk %}" class="btn btn-sm btn-outline-primary">Просмотреть</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">Проектов пока нет</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

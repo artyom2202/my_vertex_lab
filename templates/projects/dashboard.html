@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет - Vertex Lab{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Ваши проекты</h2>
+    <a href="{% url 'project_create' %}" class="btn btn-primary">Создать проект</a>
+</div>
+
+{% if projects %}
+    <div class="row">
+        {% for project in projects %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ project.title }}</h5>
+                    <p class="card-text">{{ project.description|truncatewords:15 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-{{ project.get_status_display|lower }}">{{ project.get_status_display }}</span>
+                        <small class="text-muted">{{ project.created_at|date:"d.m.Y" }}</small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-outline-primary">Просмотреть</a>
+                    <a href="{% url 'project_update' project.pk %}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-file-earmark-text fs-1 text-muted mb-3"></i>
+        <h4>У вас пока нет проектов</h4>
+        <p class="text-muted">Создайте свой первый проект, чтобы начать работу с Vertex Lab</p>
+        <a href="{% url 'project_create' %}" class="btn btn-primary">Создать проект</a>
+    </div>
+{% endif %}
+{% endblock %}
